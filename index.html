@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jules – Développeur</title>
+
+<!-- Favicon / App Icons -->
+<link rel="icon" type="image/png" href="favicon.png" sizes="32x32">
+<link rel="icon" type="image/png" href="favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="icon" href="favicon.ico">
+<link rel="mask-icon" href="favicon.svg" color="#5af2ff">
+<meta name="theme-color" content="#070b14">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<!-- GSAP & ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.14.0/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.14.0/ScrollTrigger.min.js"></script>
+
+<style>
+:root{
+    --bg:#070b14;
+    --card:#0f1624;
+    --accent:#5af2ff;
+    --accent2:#7b5cff;
+    --text:#eaf2ff;
+    --muted:#9fb3c8;
+    --btn-glow:rgba(90,242,255,0.5);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+}
+canvas{position:fixed;top:0;left:0;z-index:-1;}
+section{padding:120px 10%;position:relative;}
+h1,h2,h3{font-weight:800;}
+h2{
+    font-size:32px;
+    margin-bottom:40px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+/* HERO */
+.hero{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:20px;
+    max-width:900px;
+    overflow:hidden;
+}
+
+.hero h1{
+    font-size:64px;
+    line-height:1;
+    white-space:pre;
+    background:linear-gradient(90deg,var(--text),var(--accent),var(--accent2),var(--text));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-size:300% 100%;
+    animation:gradientShift 8s ease infinite;
+}
+
+.subtitle{color:var(--muted); font-size:20px;}
+
+.buttons{margin-top:20px; display:flex; gap:15px; flex-wrap:wrap;}
+
+/* BUTTONS */
+.btn{
+    position:relative;
+    padding:14px 22px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,0.1);
+    cursor:pointer;
+    transition:0.3s;
+    text-decoration:none;
+    color:white;
+    overflow:hidden;
+    font-weight:500;
+}
+.btn.primary{
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    color:black;
+}
+/* Glow */
+.btn::before{
+    content:'';
+    position:absolute;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:var(--btn-glow);
+    filter:blur(20px);
+    opacity:0;
+    transition:0.3s;
+    border-radius:inherit;
+}
+.btn:hover::before{opacity:1;}
+.btn:hover{transform:translateY(-3px); box-shadow:0 10px 25px rgba(0,0,0,0.3);}
+/* Ripple effect */
+.btn:active::after{
+    content:'';
+    position:absolute;
+    width:100px;
+    height:100px;
+    background:rgba(90,242,255,0.3);
+    top:50%; left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    border-radius:50%;
+    animation:ripple 0.6s forwards;
+}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(4);opacity:0;}}
+
+/* CARDS */
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px;}
+.card{
+    background:var(--card);
+    padding:25px;
+    border-radius:15px;
+    border:1px solid rgba(255,255,255,0.05);
+    transition:0.3s;
+    overflow:hidden;
+}
+.card:hover{transform:scale(1.03); border-color:var(--accent);}
+
+/* PROJECTS */
+.project{display:flex; flex-direction:column; gap:12px; position:relative;}
+.project img{width:100%; height:260px; object-fit:contain; border-radius:10px; display:block; background:rgba(255,255,255,0.03);}
+.project .project-details{
+    max-height:0;
+    overflow:hidden;
+    opacity:0;
+    transition:max-height .6s ease, opacity .3s ease;
+    color:var(--muted);
+}
+.project.expanded{grid-column:1 / -1;}
+.project.expanded .project-details{
+    margin-top:16px;
+    opacity:1;
+    max-height:2000px;
+}
+.project-details h4{color:var(--text); margin:16px 0 8px;}
+.project-details ul{padding-left:20px; margin:8px 0;}
+.project-details li{margin:4px 0;}
+
+/* ABOUT */
+.about{max-width:800px; color:var(--muted); font-size:18px; line-height:1.6;}
+
+/* SKILLS BAR */
+.skill-bar{
+    background:rgba(255,255,255,0.1);
+    border-radius:12px;
+    overflow:hidden;
+    margin-bottom:15px;
+    height:20px;
+}
+.skill-bar-inner{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+}
+
+/* SKILLS LAYOUT (Compétences) */
+.skills-grid{
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 28px;
+}
+.skill-card{
+    position: relative;
+    padding: 28px;
+    border-radius: 16px;
+    background:
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0)),
+        var(--card);
+    border:1px solid rgba(255,255,255,0.08);
+    box-shadow:
+        0 8px 26px rgba(0,0,0,0.28),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+    backdrop-filter: blur(6px);
+}
+.skill-card h3{ margin-bottom: 8px; }
+.skill-card p{ margin: 8px 0 16px; color: var(--muted); }
+.skill-card:hover{
+    transform: translateY(-6px) scale(1.01);
+    border-color: rgba(90,242,255,0.5);
+    box-shadow:
+        0 16px 40px rgba(0,0,0,0.35),
+        0 0 0 1px rgba(90,242,255,0.18) inset;
+}
+
+/* CONTACT */
+.contact{text-align:center;}
+.contact p{color:var(--muted);margin-bottom:20px;}
+.contact-form{
+    max-width:640px; margin:0 auto; text-align:left;
+    background:var(--card); padding:24px; border-radius:16px;
+    border:1px solid rgba(255,255,255,0.06);
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+}
+.form-row{display:flex; flex-direction:column; gap:8px; margin-bottom:16px;}
+.form-row label{font-weight:600; color:var(--text);}    
+.input, .textarea{
+    width:100%;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    color:var(--text);
+    border-radius:12px;
+    padding:12px 14px;
+    outline:none; transition:border-color .2s, box-shadow .2s, background .2s;
+}
+.textarea{min-height:130px; resize:vertical;}
+.input::placeholder,.textarea::placeholder{color:#7e8da3;}
+.input:focus,.textarea:focus{
+    border-color:var(--accent);
+    background:rgba(90,242,255,0.06);
+    box-shadow:0 0 0 3px rgba(90,242,255,0.15);
+}
+.form-actions{display:flex; justify-content:flex-end;}
+
+/* honeypot */
+.hp{position:absolute; left:-9999px; opacity:0; height:0; width:0;}
+
+/* FOOTER */
+footer{padding:40px 10%; text-align:center; color:var(--muted); border-top:1px solid rgba(255,255,255,0.05);}
+
+/* FADE/SLIDE */
+.fade-slide{opacity:0; transform:translateY(20px);}
+.fade-slide.show{opacity:1; transform:translateY(0); transition:0.6s ease;}
+
+/* WOW DECOR + INTRO + ENHANCED STYLES */
+html{scroll-behavior:smooth;}
+#intro{
+    position:fixed;inset:0;z-index:50;pointer-events:none;
+    background:radial-gradient(1200px 800px at 20% 20%, rgba(123,92,255,0.25), transparent 60%),
+               radial-gradient(1000px 700px at 80% 60%, rgba(90,242,255,0.22), transparent 60%),
+               linear-gradient(180deg, rgba(7,11,20,0.95), rgba(7,11,20,1));
+}
+.decor{position:fixed;z-index:-1;filter:blur(60px);opacity:0.35;mix-blend-mode:screen;}
+.decor-1{top:-10vh;left:-10vw;width:40vw;height:40vw;background:radial-gradient(circle at 30% 30%, var(--accent2), transparent 60%);animation:float1 18s ease-in-out infinite;}
+.decor-2{bottom:-12vh;right:-12vw;width:45vw;height:45vw;background:radial-gradient(circle at 70% 70%, var(--accent), transparent 60%);animation:float2 22s ease-in-out infinite;}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(3vw,2vh) scale(1.05);}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-3vw,-2vh) scale(1.05);}}
+@keyframes gradientShift{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+.btn{
+    transition:transform 0.3s, box-shadow 0.3s, background-position 0.6s;
+}
+.btn.primary{
+    background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent));
+    background-size:200% 100%;
+}
+.btn.primary:hover{background-position:100% 0; box-shadow:0 12px 30px rgba(123,92,255,0.25);}    
+
+.card{
+    will-change:transform;
+}
+.card:hover{transform:translateY(-6px) scale(1.02); box-shadow:0 18px 50px rgba(0,0,0,0.35);}    
+
+.project img{transition:transform 0.5s ease;}
+.project:not(.expanded):hover img{transform:scale(1.03);}    
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce){
+    *{animation:none!important; transition:none!important;}
+}
+
+/* SERVICES LAYOUT */
+.services-grid{
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 28px;
+}
+.service-card{
+    position: relative;
+    padding: 24px 26px;
+    border-radius: 16px;
+    background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0)),
+        var(--card);
+    border:1px solid rgba(255,255,255,0.08);
+    box-shadow:
+        0 8px 24px rgba(0,0,0,0.26),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.service-card h3{ font-size: 18px; line-height:1.4; }
+.service-card:hover{
+    transform: translateY(-6px) scale(1.01);
+    border-color: rgba(90,242,255,0.5);
+    box-shadow: 0 16px 38px rgba(0,0,0,0.33), 0 0 0 1px rgba(90,242,255,0.18) inset;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){.hero h1{font-size:42px;}}
+</style>
+</head>
+
+<body>
+<noscript><style>.fade-slide{opacity:1!important;transform:none!important;}</style></noscript>
+<canvas id="bg"></canvas>
+<div id="intro" aria-hidden="true"></div>
+<div class="decor decor-1"></div>
+<div class="decor decor-2"></div>
+
+<!-- HERO -->
+<section class="hero">
+    <h1 class="code-text">Jules</h1>
+    <div class="subtitle fade-slide">Développeur & créateur de solutions intelligentes.</div>
+    <div class="buttons fade-slide">
+        <a href="#projects" class="btn primary">Voir mes projets</a>
+        <a href="#contact" class="btn">Me contacter</a>
+    </div>
+</section>
+
+<!-- COMPETENCES -->
+<section id="skills" class="fade-slide">
+    <h2>Compétences</h2>
+    <div class="grid skills-grid">
+        <div class="card skill-card fade-slide">
+            <h3>Python</h3>
+            <p>Développement d’outils, scripts, automatisation, scraping et solutions IA complètes..</p>
+            <div class="skill-bar"><div class="skill-bar-inner" data-perc="96"></div></div>
+        </div>
+        <div class="card skill-card fade-slide">
+            <h3>IA / ML</h3>
+            <p>Création d’agents intelligents, vision par ordinateur, NLP et modèles sur-mesure.</p>
+            <div class="skill-bar"><div class="skill-bar-inner" data-perc="93"></div></div>
+        </div>
+        <div class="card skill-card fade-slide">
+            <h3>Lua / FiveM</h3>
+            <p>Scripts serveur personnalisés et systèmes complexes pour serveurs de jeu.</p>
+            <div class="skill-bar"><div class="skill-bar-inner" data-perc="85"></div></div>
+        </div>
+        <div class="card skill-card fade-slide">
+            <h3>Bots</h3>
+            <p>Automatisation de tâches et création de bots pour Discord, Slack, ou applications sur-mesure.</p>
+            <div class="skill-bar"><div class="skill-bar-inner" data-perc="80"></div></div>
+        </div>
+        <div class="card skill-card fade-slide">
+            <h3>Automatisation</h3>
+            <p>Optimisation des workflows pour gagner du temps et augmenter la productivité.</p>
+            <div class="skill-bar"><div class="skill-bar-inner" data-perc="92"></div></div>
+        </div>
+        <div class="card skill-card fade-slide">
+            <h3>Web</h3>
+            <p>Interfaces modernes, dashboards interactifs et applications rapides.</p>
+            <div class="skill-bar"><div class="skill-bar-inner" data-perc="79"></div></div>
+        </div>
+        <div class="card skill-card fade-slide">
+            <h3>Déploiement & Intégration IA</h3>
+            <p>Mise en production de vos modèles : API REST, Docker, cloud ou edge devices, GPU optimisé.</p>
+            <div class="skill-bar"><div class="skill-bar-inner" data-perc="100"></div></div>
+        </div>
+        <div class="card skill-card fade-slide">
+            <h3>Analyse & Insights</h3>
+            <p>Extraction de données, visualisations et dashboards intelligents pour la prise de décision.</p>
+            <div class="skill-bar"><div class="skill-bar-inner" data-perc="100"></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- PROJETS -->
+<section id="projects" class="fade-slide">
+    <h2>Projets</h2>
+    <div class="grid">
+        <div class="card project fade-slide">
+            <img src="image1.png">
+            <h3>IA par Apprentissage par Renforcement – Agent Autonome Snake</h3>
+            <small>Python • PyTorch • Transformers (BERT / RoBERTa) • Deep Q-Network (DQN) • Target Network • Experience Replay</small>
+            <div class="buttons"><a class="btn primary project-toggle">En savoir plus</a><a class="btn" href="https://youtu.be/l4qQGlM0MyY?si=nE7xJcyVLhUGcnBq" target="_blank" rel="noopener noreferrer">Aperçu</a></div>
+            <div class="project-details">
+                <h4>Présentation du projet</h4>
+                <p>Développement d’un agent d’intelligence artificielle basé sur le <strong>Deep Reinforcement Learning</strong> capable d’apprendre de manière autonome à jouer au jeu Snake.</p>
+                <p>L’agent améliore progressivement sa stratégie grâce à un système de récompense et un mécanisme d’exploration/exploitation dynamique.</p>
+
+                <h4>Architecture & Technologies</h4>
+                <ul>
+                    <li>Deep Q-Network (DQN)</li>
+                    <li>Implémentation Double DQN</li>
+                    <li>Target Network pour stabilisation</li>
+                    <li>Experience Replay (buffer 200 000 transitions)</li>
+                    <li>Entraînement parallèle sur 16 environnements</li>
+                    <li>Optimisation GPU (CUDA – PyTorch)</li>
+                    <li>Mise à jour périodique du Target Network</li>
+                </ul>
+
+                <h4>Structure du modèle</h4>
+                <ul>
+                    <li><strong>Input :</strong> 11 features représentant l’état du jeu</li>
+                    <li><strong>Réseau Fully Connected :</strong>
+                        <ul>
+                            <li>256 neurones</li>
+                            <li>256 neurones</li>
+                        </ul>
+                    </li>
+                    <li><strong>Output :</strong> 3 actions (gauche / droite / tout droit)</li>
+                </ul>
+
+                <h4>Optimisation & Performances</h4>
+                <ul>
+                    <li>Batch training : 2048</li>
+                    <li>Discount factor (γ) : 0.99</li>
+                    <li>Epsilon decay (exploration dynamique)</li>
+                    <li>Sauvegarde automatique du meilleur modèle</li>
+                    <li>Stabilisation avancée via Target Network</li>
+                </ul>
+
+                <h4>Compétences démontrées</h4>
+                <ul>
+                    <li>Maîtrise du Reinforcement Learning</li>
+                    <li>Gestion mémoire et sampling avancé</li>
+                    <li>Optimisation GPU</li>
+                    <li>Architecture modulaire propre</li>
+                    <li>Entraînement de modèles complexes multi-environnements</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card project fade-slide">
+            <img src="image2.png">
+            <h3>IA de Détection d’Incendie – Vision Artificielle Temps Réel</h3>
+            <small>Python • PyTorch • Optimisation GPU • Docker • Cuda </small>
+            <div class="buttons"><a class="btn primary project-toggle">En savoir plus</a><a class="btn" href="https://youtu.be/7SbTWpI6_dw?si=JKdLdO-uqsrtUJhU" target="_blank" rel="noopener noreferrer">Aperçu</a></div>
+            <div class="project-details">
+                <h4>Présentation du projet</h4>
+                <p>Développement d’un système de Computer Vision capable de détecter automatiquement la présence de feu à partir d’images ou de flux vidéo en temps réel.</p>
+                <p>L’objectif est d’identifier rapidement les départs d’incendie afin de déclencher des alertes automatisées.</p>
+
+                <h4>Architecture & Technologies</h4>
+                <ul>
+                    <li>Deep Learning sous PyTorch</li>
+                    <li>CNN personnalisé ou modèles pré-entraînés (YOLO)</li>
+                    <li>Accélération GPU (CUDA)</li>
+                    <li>Pipeline optimisé pour traitement temps réel</li>
+                    <li>Déploiement cloud, local ou edge device</li>
+                </ul>
+
+                <h4>Fonctionnalités</h4>
+                <ul>
+                    <li>Détection sur images fixes</li>
+                    <li>Analyse vidéo frame par frame</li>
+                    <li>Support webcam ou caméra IP</li>
+                    <li>Système d’alerte configurable (notification, webhook, signal sonore)</li>
+                    <li>Export des logs d’événements</li>
+                </ul>
+
+                <h4>Cas d’usage</h4>
+                <ul>
+                    <li>Surveillance industrielle</li>
+                    <li>Entrepôts et parkings</li>
+                    <li>Bâtiments publics</li>
+                    <li>Sécurité domestique</li>
+                    <li>Projets IoT</li>
+                </ul>
+
+                <h4>Compétences démontrées</h4>
+                <ul>
+                    <li>Maîtrise du Computer Vision</li>
+                    <li>Optimisation temps réel</li>
+                    <li>Déploiement IA en production</li>
+                    <li>Intégration API et systèmes d’alerte</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card project fade-slide">
+            <img src="image3.png">
+            <h3>IA de Détection de Contenu Toxique – NLP</h3>
+            <small>Python • PyTorch • Fine-tuning de modèles pré-entraînés Déploiement • API REST (FastAPI) • Docker</small>
+            <div class="buttons"><a class="btn primary project-toggle">En savoir plus</a></div>
+            <div class="project-details">
+                <h4>Présentation du projet</h4>
+                <p>Conception d’un modèle d’intelligence artificielle spécialisé dans la détection automatique de contenu toxique dans des données textuelles.</p>
+                <p>Le système identifie insultes, harcèlement et discours haineux afin d’améliorer la modération et la qualité des échanges.</p>
+
+                <h4>Architecture et Technologies</h4>
+                <ul>
+                    <li>Python</li>
+                    <li>PyTorch</li>
+                    <li>Transformers (BERT / RoBERTa)</li>
+                    <li>Fine-tuning de modèles pré-entraînés</li>
+                    <li>Déploiement API REST (FastAPI)</li>
+                    <li>Containerisation Docker</li>
+                </ul>
+
+                <h4>Fonctionnalités</h4>
+                <ul>
+                    <li>Classification binaire ou multi-classe</li>
+                    <li>Entraînement sur dataset personnalisé</li>
+                    <li>Optimisation précision / recall / F1-score</li>
+                    <li>Modération en temps réel</li>
+                    <li>Dashboard d’analyse statistique</li>
+                </ul>
+
+                <h4>Cas d’usage</h4>
+                <ul>
+                    <li>Modération de chat en ligne</li>
+                    <li>Jeux multijoueurs</li>
+                    <li>Plateformes communautaires</li>
+                    <li>Réseaux sociaux</li>
+                    <li>Support client automatisé</li>
+                </ul>
+
+                <h4>Compétences démontrées</h4>
+                <ul>
+                    <li>Maîtrise du NLP moderne</li>
+                    <li>Fine-tuning de modèles Transformers</li>
+                    <li>Déploiement d’API IA</li>
+                    <li>Intégration web / mobile / backend</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- À PROPOS -->
+<section class="fade-slide">
+    <h2>À propos</h2>
+    <div class="about">
+        Passionné par la création de solutions efficaces, j’améliore en permanence mes compétences depuis plus de trois ans.
+        J’aime transformer des problèmes complexes en systèmes fiables, performants et élégants.
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact fade-slide">
+    <h2>Me contacter par mail</h2>
+    <!-- Formulaire Formspree intégré au thème -->
+    <form action="https://formspree.io/f/xdalaynn" method="POST" class="contact-form" novalidate>
+        <!-- champ honeypot anti-spam -->
+        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off">
+
+        <div class="form-row">
+            <label for="email">Votre email</label>
+            <input id="email" class="input" type="email" name="email" placeholder="prenom@domaine.com" required>
+        </div>
+        <div class="form-row">
+            <label for="message">Votre message</label>
+            <textarea id="message" class="textarea" name="message" placeholder="" required></textarea>
+        </div>
+        <!-- autres champs personnalisés si besoin -->
+        <div class="form-actions">
+            <button type="submit" class="btn primary">Envoyer</button>
+        </div>
+        <input type="hidden" name="_subject" value="Nouveau message depuis le portfolio">
+        <input type="hidden" name="_language" value="fr">
+    </form>
+</section>
+
+<footer>© 2026 Jules – jlsbvr31@gmail.com</footer>
+
+<script>
+// ===== PARTICLES NEURONES ULTIME =====
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+let w,h,particles=[];
+function resize(){w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight;}
+window.addEventListener("resize",resize);
+resize();
+
+class Particle{
+    constructor(){this.x=Math.random()*w; this.y=Math.random()*h; this.vx=(Math.random()-0.5)*0.8; this.vy=(Math.random()-0.5)*0.8; this.size=Math.random()*2+1;}
+    move(){this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>w) this.vx*=-1; if(this.y<0||this.y>h) this.vy*=-1;}
+    draw(){ctx.fillStyle="#5af2ff"; ctx.fillRect(this.x,this.y,this.size,this.size);}
+}
+for(let i=0;i<144;i++) particles.push(new Particle());
+
+let mouse={x:null,y:null};
+window.addEventListener("mousemove",e=>{mouse.x=e.x; mouse.y=e.y;});
+
+function animate(){
+    // motion trail for smoother feel
+    ctx.fillStyle='rgba(7,11,20,0.2)';
+    ctx.fillRect(0,0,w,h);
+    particles.forEach(p=>{
+        p.move(); p.draw();
+        if(mouse.x){
+            const dx=p.x-mouse.x,dy=p.y-mouse.y,dist=Math.sqrt(dx*dx+dy*dy);
+            if(dist<120){
+                ctx.strokeStyle="rgba(90,242,255,0.18)"; ctx.lineWidth=1;
+                ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(mouse.x,mouse.y); ctx.stroke();
+            }
+        }
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+// ===== WOW INTRO TIMELINE =====
+(function(){
+    const intro=document.getElementById('intro');
+    if(!intro) return;
+    if(window.gsap){
+        const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+        tl.set('body',{overflow:'hidden'})
+          .fromTo('#intro',{opacity:1},{opacity:0,duration:1.2,delay:0.2})
+          .fromTo('.code-text',{y:30,opacity:0,scale:0.98},{y:0,opacity:1,scale:1,duration:0.8},'-=0.6')
+          .fromTo('.subtitle',{y:20,opacity:0},{y:0,opacity:1,duration:0.6},'-=0.4')
+          .fromTo('.buttons .btn',{y:20,opacity:0},{y:0,opacity:1,stagger:0.12,duration:0.5},'-=0.3')
+          .add(()=>{intro.style.display='none'; document.body.style.overflow='auto';});
+    } else {
+        intro.style.display='none';
+    }
+})();
+
+// ===== FADE/SLIDE (GSAP if available, else fallback) =====
+if (window.gsap) {
+    if (window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger); }
+    gsap.utils.toArray('.fade-slide').forEach(el=>{
+        const opts={opacity:1,y:0,duration:0.8};
+        if (window.ScrollTrigger) { opts.scrollTrigger={trigger:el, start:"top 80%"}; }
+        gsap.fromTo(el,{opacity:0,y:30},opts);
+    });
+} else {
+    document.querySelectorAll('.fade-slide').forEach(el=>el.classList.add('show'));
+}
+
+// ===== CODE MACHINE =====
+const codeText=document.querySelector(".code-text");
+if(codeText){
+    let txt=codeText.textContent; codeText.textContent="";
+    let i=0;
+    function typeCode(){if(i<txt.length){codeText.textContent+=txt[i]; i++; setTimeout(typeCode,100);}}
+    typeCode();
+}
+
+// ===== SKILLS =====
+if (window.gsap) {
+    gsap.utils.toArray('.skill-bar-inner').forEach(el=>{
+        const opts={width:el.dataset.perc+'%', duration:1.2};
+        if (window.ScrollTrigger) { opts.scrollTrigger={trigger:el, start:"top 80%"}; }
+        gsap.fromTo(el,{width:'0%'} , opts);
+    });
+} else {
+    document.querySelectorAll('.skill-bar-inner').forEach(el=>{
+        el.style.width = el.dataset.perc + '%';
+    });
+}
+
+// ===== PARALLAX HERO =====
+window.addEventListener('scroll',()=>{document.querySelectorAll('.hero').forEach(h=>{h.style.transform=`translateY(${window.scrollY*0.15}px)`;});});
+
+// ===== PROJECTS TOGGLE (expand/collapse) =====
+(function(){
+    const toggles = document.querySelectorAll('#projects .project .project-toggle');
+    toggles.forEach(btn=>{
+        btn.textContent = 'En savoir plus';
+        btn.addEventListener('click', (e)=>{
+            e.preventDefault();
+            const card = btn.closest('.project');
+            const details = card.querySelector('.project-details');
+            if(!details) return;
+
+            const open = document.querySelector('#projects .project.expanded');
+            if(open && open !== card){
+                open.classList.remove('expanded');
+            }
+            card.classList.toggle('expanded');
+
+            if(card.classList.contains('expanded')){
+                setTimeout(()=>{ card.scrollIntoView({behavior:'smooth', block:'start'}); }, 50);
+            }
+        });
+    });
+})();
+</script>
+</body>
+</html>
